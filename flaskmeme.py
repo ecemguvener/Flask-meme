@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template
 import requests
 import json 
@@ -21,5 +22,8 @@ def index():
     return render_template("memeindex.html", meme_pic = meme_pic, reddit = reddit)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5001, debug=True)
+    host = os.environ.get("HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", "5001"))
+    debug = os.environ.get("FLASK_DEBUG", "false").lower() in ("1", "true", "yes")
+    app.run(host=host, port=port, debug=debug)
 
