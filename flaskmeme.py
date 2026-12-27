@@ -1,3 +1,4 @@
+from urllib.parse import urlparse
 from flask import Flask, render_template
 import requests
 import json 
@@ -11,8 +12,19 @@ def get_meme():
     data = r.json()
 
     meme_pic = data["url"]
+    parsed = urlparse(meme_pic)
+    if parsed.scheme != "https" or not parsed.netloc:
+        raise ValueError("Invalid meme image URL")
     reddit = data["subreddit"]
     return meme_pic, reddit
+
+
+@app.after_request
+def add_default_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    return response
 
 @app.route("/") 
 
